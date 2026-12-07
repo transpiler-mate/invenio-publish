@@ -12,11 +12,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from invenio_rest_api_client.models import Contributor, RoleId
-from pydantic import AnyUrl
-from transpiler_mate.api import ContributorRole, Organization, Person
+from unittest.mock import patch
 
-from invenio_publish.plugin import _to_contributor
+from invenio_rest_api_client.models import Contributor, Metadata, RoleId
+from pydantic import AnyUrl
+from transpiler_mate.api import (
+    ContributorRole,
+    Organization,
+    Person,
+    SoftwareApplication,
+    TranspilerContext,
+)
+
+from invenio_publish.plugin import (
+    InvenioPublisherOptions,
+    _to_contributor,
+    _to_creator,
+    invenio_publish,
+)
 
 
 def _person() -> Person:
@@ -55,3 +68,37 @@ def test_contributor_role_is_mapped_from_credit_role() -> None:
     )
 
     assert contributor.role.id is RoleId.DATACURATOR
+
+
+def test_full_name_without_name_parts() -> None:
+    person = Person(name="Ada Lovelace", email="ada@example.org")
+    for result in (_to_creator(person), _to_contributor(person)):
+        assert result.person_or_org.name == "Ada Lovelace"
+        assert result.person_or_org.given_name is None
+        assert result.person_or_org.family_name is None
+
+
+def test_missing_publisher_is_omitted_from_published_metadata() -> None:
+    metadata = SoftwareApplication.model_construct(
+        name="Example workflow",
+        description="Example description",
+        software_version="1.0.0",
+        identifier="10.1234/example.1",
+        author=Person(name="Ada Lovelace", email="ada@example.org"),
+    )
+    context = TranspilerContext.model_construct(
+        metadata=metadata, source=AnyUrl("https://example.org/workflow.cwl")
+    )
+    options = InvenioPublisherOptions.model_validate(
+        {"base_url": "https://example.org", "auth_token": "test-token"}
+    )
+    with (
+        patch("invenio_publish.plugin.InvenioClient"),
+        patch("invenio_publish.plugin.create_a_new_version", return_value=None),
+        patch("invenio_publish.plugin._finalize") as finalize,
+    ):
+        invenio_publish.execute(context, options)
+    published = finalize.call_args.kwargs["invenio_metadata"]
+    assert isinstance(published, Metadata)
+    assert "publisher" not in published.model_dump(exclude_none=True)
+    assert published.creators[0].person_or_org.name == "Ada Lovelace"

@@ -165,11 +165,7 @@ def _to_creator(author: Person | SWARole) -> Creator:
     creator: Creator = Creator(
         person_or_org=PersonOrOrg(
             type=PersonOrOrgType.PERSONAL,
-            name=f"{author.family_name}, {author.given_name}"
-            if isinstance(author, Person)
-            else None,
-            given_name=author.given_name if isinstance(author, Person) else None,
-            family_name=author.family_name if isinstance(author, Person) else None,
+            name=author.full_name if isinstance(author, Person) else None,
             identifiers=[_to_identifier(author.identifier)]
             if isinstance(author, Person) and author.identifier
             else None,
@@ -177,7 +173,7 @@ def _to_creator(author: Person | SWARole) -> Creator:
         role=Role(id=role_id),
     )
 
-    if isinstance(author, Person):
+    if isinstance(author, Person) and author.affiliation is not None:
         creator.affiliations = []
         for affiliation in (
             author.affiliation if isinstance(author.affiliation, list) else [author.affiliation]
@@ -209,9 +205,7 @@ def _to_contributor(contributor: Person | ContributorRole) -> Contributor:
     invenio_contributor = Contributor(
         person_or_org=PersonOrOrg(
             type=PersonOrOrgType.PERSONAL,
-            name=f"{contributor.family_name}, {contributor.given_name}",
-            given_name=contributor.given_name,
-            family_name=contributor.family_name,
+            name=contributor.full_name,
             identifiers=[_to_identifier(contributor.identifier)]
             if contributor.identifier
             else None,
@@ -223,7 +217,7 @@ def _to_contributor(contributor: Person | ContributorRole) -> Contributor:
     for affiliation in (
         contributor.affiliation
         if isinstance(contributor.affiliation, list)
-        else [contributor.affiliation]
+        else ([contributor.affiliation] if contributor.affiliation is not None else [])
     ):
         invenio_contributor.affiliations.append(
             Affiliation(
@@ -380,7 +374,9 @@ def invenio_publish(context: TranspilerContext, options: InvenioPublisherOptions
             resource_type=ResourceType(id=ResourceTypeId.WORKFLOW),
             title=context.metadata.name,
             publication_date=date.fromtimestamp(time.time()).isoformat(),
-            publisher=context.metadata.publisher.name,
+            publisher=context.metadata.publisher.name
+            if context.metadata.publisher is not None
+            else None,
             description=context.metadata.description if context.metadata.description else None,
             creators=list(
                 map(

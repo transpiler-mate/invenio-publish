@@ -52,6 +52,10 @@ This command publishes the draft; use a sandbox instance while testing. See
 the [documentation](https://Transpiler-Mate.github.io/invenio-publish/) for a
 complete metadata example and the create/update workflow.
 
+> [!IMPORTANT]
+> Starting with version 0.2.0, Python 3.10 support has been removed because it has
+> reached end of life (EOL). Python 3.15 is now supported.
+
 ## Documentation
 
 Project documentation is published at: https://Transpiler-Mate.github.io/invenio-publish/

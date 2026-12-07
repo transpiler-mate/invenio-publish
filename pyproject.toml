@@ -13,7 +13,7 @@
 # limitations under the License.
 
 [build-system]
-requires = ["hatchling>=1.32.4"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -21,7 +21,7 @@ name = "invenio-publish"
 dynamic = ["version"]
 description = "Invenio Publisher Transpiler-Mate Plugin."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 keywords = [
@@ -39,16 +39,16 @@ classifiers = [
   "Intended Audience :: Developers",
   "License :: OSI Approved :: Apache Software License",
   "Programming Language :: Python",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Programming Language :: Python :: Implementation :: CPython",
   "Programming Language :: Python :: Implementation :: PyPy",
 ]
 dependencies = [
-  "transpiler-mate-api>=1.0.0",
+  "transpiler-mate-api>=1.1.0",
   "invenio-rest-api-client>=12.0.4",
   "loguru==0.7.3"
 ]
@@ -126,8 +126,8 @@ exclude_lines = [
 skip-install = false
 dependencies = [
   "click>=8.4.2,<9",
-  "pytest>=8.4,<10",
-  "pytest-cov>=6.2,<8",
+  "pytest>=9.0.3,<10",
+  "pytest-cov>=7.1.0,<8",
 ]
 
 [tool.hatch.envs.test.scripts]
@@ -137,7 +137,7 @@ test-cov = "pytest --cov=invenio_publish --cov-report=term-missing --cov-report=
 test-show-setup = "pytest --setup-show {args:tests}"
 
 [[tool.hatch.envs.test.matrix]]
-python = ["3.10", "3.11", "3.12", "3.13", "3.14"]
+python = ["3.11", "3.12", "3.13", "3.14", "3.15"]
 
 # ---------------------------------------------------------------------------
 # Pytest
@@ -160,12 +160,12 @@ xfail_strict = true
 [tool.hatch.envs.dev]
 skip-install = false
 dependencies = [
-  "mypy>=2.3.0",
+  "mypy>=2.4.1",
   "types-jsonschema>=4.26.0.20260518",
-  "ruff>=0.16.0",
+  "ruff>=0.17.6",
   "bandit>=1.9.4",
   "click>=8.4.2,<9",
-  "pytest>=8.4,<10",
+  "pytest>=9.0.3,<10",
 ]
 
 # ---------------------------------------------------------------------------
@@ -319,6 +319,6 @@ check = [
 [project.optional-dependencies]
 test = [
   "click>=8.4.2,<9",
-  "pytest>=8.4,<10",
-  "pytest-cov>=6.2,<8"
+  "pytest>=9.2.0,<10",
+  "pytest-cov>=7.1.0,<8"
 ]
