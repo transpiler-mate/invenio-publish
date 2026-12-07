@@ -319,6 +319,6 @@ check = [
 [project.optional-dependencies]
 test = [
   "click>=8.4.2,<9",
-  "pytest>=9.0.3,<10",
+  "pytest>=9.2.0,<10",
   "pytest-cov>=7.1.0,<8"
 ]
